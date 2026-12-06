@@ -1,0 +1,149 @@
+const MAX_HASHTAGS_COUNT = 5;
+const MAX_HASHTAG_LENGTH = 20;
+const MAX_COMMENT_LENGTH = 140;
+const HASHTAG_PATTERN = /^#[a-zа-яё0-9]{1,19}$/i;
+
+const formElement = document.querySelector('.img-upload__form');
+const fileInputElement = document.querySelector('.img-upload__input');
+const overlayElement = document.querySelector('.img-upload__overlay');
+const cancelButtonElement = document.querySelector('.img-upload__cancel');
+const hashtagsInputElement = document.querySelector('.text__hashtags');
+const commentInputElement = document.querySelector('.text__description');
+const bodyElement = document.querySelector('body');
+
+const pristine = new Pristine(formElement, {
+  classTo: 'img-upload__field-wrapper',
+  errorTextParent: 'img-upload__field-wrapper',
+  errorTextClass: 'img-upload__field-wrapper--error',
+});
+
+function isHashtagValid(hashtag) {
+  return HASHTAG_PATTERN.test(hashtag);
+}
+
+function validateHashtags(value) {
+  if (value.trim() === '') {
+    return true;
+  }
+
+  const hashtags = value.trim().split(/\s+/);
+  const uniqueHashtags = new Set();
+
+  if (hashtags.length > MAX_HASHTAGS_COUNT) {
+    return false;
+  }
+
+  for (const hashtag of hashtags) {
+    if (!isHashtagValid(hashtag) || hashtag.length > MAX_HASHTAG_LENGTH) {
+      return false;
+    }
+
+    const lowerHashtag = hashtag.toLowerCase();
+    if (uniqueHashtags.has(lowerHashtag)) {
+      return false;
+    }
+    uniqueHashtags.add(lowerHashtag);
+  }
+
+  return true;
+}
+
+function getHashtagsErrorMessage(value) {
+  if (value.trim() === '') {
+    return '';
+  }
+
+  const hashtags = value.trim().split(/\s+/);
+
+  if (hashtags.length > MAX_HASHTAGS_COUNT) {
+    return `Нельзя указать больше ${MAX_HASHTAGS_COUNT} хэш-тегов`;
+  }
+
+  for (const hashtag of hashtags) {
+    if (hashtag === '#') {
+      return 'Хэш-тег не может состоять только из одной решётки';
+    }
+    if (!hashtag.startsWith('#')) {
+      return 'Хэш-тег должен начинаться с символа #';
+    }
+    if (hashtag.length > MAX_HASHTAG_LENGTH) {
+      return `Максимальная длина одного хэш-тега ${MAX_HASHTAG_LENGTH} символов, включая решётку`;
+    }
+    if (!HASHTAG_PATTERN.test(hashtag)) {
+      return 'После решётки должны быть только буквы и числа';
+    }
+  }
+
+  const lowerHashtags = hashtags.map((hashtag) => hashtag.toLowerCase());
+  const uniqueCount = new Set(lowerHashtags).size;
+  if (uniqueCount !== hashtags.length) {
+    return 'Один и тот же хэш-тег не может быть использован дважды';
+  }
+
+  return '';
+}
+
+function validateComment(value) {
+  return value.length <= MAX_COMMENT_LENGTH;
+}
+
+pristine.addValidator(hashtagsInputElement, validateHashtags, getHashtagsErrorMessage);
+pristine.addValidator(commentInputElement, validateComment, `Длина комментария не может составлять больше ${MAX_COMMENT_LENGTH} символов`);
+
+function openForm() {
+  overlayElement.classList.remove('hidden');
+  bodyElement.classList.add('modal-open');
+  document.addEventListener('keydown', onDocumentKeydown);
+}
+
+function closeForm() {
+  overlayElement.classList.add('hidden');
+  bodyElement.classList.remove('modal-open');
+  document.removeEventListener('keydown', onDocumentKeydown);
+
+  formElement.reset();
+  fileInputElement.value = '';
+  pristine.reset();
+}
+
+function onDocumentKeydown(evt) {
+  if (evt.key === 'Escape') {
+    evt.preventDefault();
+    closeForm();
+  }
+}
+
+function onTextFieldKeydown(evt) {
+  if (evt.key === 'Escape') {
+    evt.stopPropagation();
+  }
+}
+
+function onFileInputChange() {
+  openForm();
+}
+
+function onCancelButtonClick() {
+  closeForm();
+}
+
+function onFormSubmit(evt) {
+  if (!pristine.validate()) {
+    evt.preventDefault();
+  }
+}
+
+function initForm() {
+  formElement.method = 'post';
+  formElement.enctype = 'multipart/form-data';
+  formElement.action = 'https://29.javascript.htmlacademy.pro/kekstagram';
+
+  fileInputElement.addEventListener('change', onFileInputChange);
+  cancelButtonElement.addEventListener('click', onCancelButtonClick);
+  formElement.addEventListener('submit', onFormSubmit);
+
+  hashtagsInputElement.addEventListener('keydown', onTextFieldKeydown);
+  commentInputElement.addEventListener('keydown', onTextFieldKeydown);
+}
+
+initForm();
