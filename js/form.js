@@ -1,3 +1,5 @@
+import { initImageEditor, resetEditor } from './image-editor.js';
+
 const MAX_HASHTAGS_COUNT = 5;
 const MAX_HASHTAG_LENGTH = 20;
 const MAX_COMMENT_LENGTH = 140;
@@ -104,6 +106,7 @@ function closeForm() {
   formElement.reset();
   fileInputElement.value = '';
   pristine.reset();
+  resetEditor();
 }
 
 function onDocumentKeydown(evt) {
@@ -144,6 +147,8 @@ function initForm() {
 
   hashtagsInputElement.addEventListener('keydown', onTextFieldKeydown);
   commentInputElement.addEventListener('keydown', onTextFieldKeydown);
+
+  initImageEditor();
 }
 
 initForm();
