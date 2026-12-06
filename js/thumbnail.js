@@ -1,0 +1,32 @@
+const pictureTemplate = document
+  .querySelector('#picture')
+  .content
+  .querySelector('.picture');
+
+const picturesContainer = document.querySelector('.pictures');
+
+function createThumbnail(photo) {
+  const thumbnail = pictureTemplate.cloneNode(true);
+
+  const img = thumbnail.querySelector('.picture__img');
+  img.src = photo.url;
+  img.alt = photo.description;
+
+  thumbnail.querySelector('.picture__likes').textContent = photo.likes;
+  thumbnail.querySelector('.picture__comments').textContent = photo.comments.length;
+
+  return thumbnail;
+}
+
+function renderThumbnails(photos) {
+  const fragment = document.createDocumentFragment();
+
+  photos.forEach((photo) => {
+    const thumbnail = createThumbnail(photo);
+    fragment.append(thumbnail);
+  });
+
+  picturesContainer.append(fragment);
+}
+
+export { renderThumbnails };
