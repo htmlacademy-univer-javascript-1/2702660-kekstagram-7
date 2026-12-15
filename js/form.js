@@ -1,9 +1,12 @@
 import { initImageEditor, resetEditor } from './image-editor.js';
+import { sendData } from './api.js';
 
 const MAX_HASHTAGS_COUNT = 5;
 const MAX_HASHTAG_LENGTH = 20;
 const MAX_COMMENT_LENGTH = 140;
 const HASHTAG_PATTERN = /^#[a-zа-яё0-9]{1,19}$/i;
+const SUBMIT_BUTTON_TEXT = 'Опубликовать';
+const SUBMITTING_BUTTON_TEXT = 'Отправляю...';
 
 const formElement = document.querySelector('.img-upload__form');
 const fileInputElement = document.querySelector('.img-upload__input');
@@ -11,6 +14,7 @@ const overlayElement = document.querySelector('.img-upload__overlay');
 const cancelButtonElement = document.querySelector('.img-upload__cancel');
 const hashtagsInputElement = document.querySelector('.text__hashtags');
 const commentInputElement = document.querySelector('.text__description');
+const submitButtonElement = document.querySelector('.img-upload__submit');
 const bodyElement = document.querySelector('body');
 
 const pristine = new Pristine(formElement, {
@@ -92,6 +96,33 @@ function validateComment(value) {
 pristine.addValidator(hashtagsInputElement, validateHashtags, getHashtagsErrorMessage);
 pristine.addValidator(commentInputElement, validateComment, `Длина комментария не может составлять больше ${MAX_COMMENT_LENGTH} символов`);
 
+function showMessage(templateId) {
+  const messageTemplate = document.querySelector(`#${templateId}`).content.querySelector(`.${templateId}`);
+  const messageElement = messageTemplate.cloneNode(true);
+  document.body.append(messageElement);
+
+  function onMessageClick(evt) {
+    if (evt.target === messageElement || evt.target.classList.contains(`${templateId}__button`)) {
+      removeMessage();
+    }
+  }
+
+  function onMessageKeydown(evt) {
+    if (evt.key === 'Escape') {
+      removeMessage();
+    }
+  }
+
+  function removeMessage() {
+    messageElement.remove();
+    document.removeEventListener('click', onMessageClick);
+    document.removeEventListener('keydown', onMessageKeydown);
+  }
+
+  document.addEventListener('click', onMessageClick);
+  document.addEventListener('keydown', onMessageKeydown);
+}
+
 function openForm() {
   overlayElement.classList.remove('hidden');
   bodyElement.classList.add('modal-open');
@@ -130,10 +161,36 @@ function onCancelButtonClick() {
   closeForm();
 }
 
+function blockSubmitButton() {
+  submitButtonElement.disabled = true;
+  submitButtonElement.textContent = SUBMITTING_BUTTON_TEXT;
+}
+
+function unblockSubmitButton() {
+  submitButtonElement.disabled = false;
+  submitButtonElement.textContent = SUBMIT_BUTTON_TEXT;
+}
+
 function onFormSubmit(evt) {
+  evt.preventDefault();
+
   if (!pristine.validate()) {
-    evt.preventDefault();
+    return;
   }
+
+  blockSubmitButton();
+
+  sendData(new FormData(formElement))
+    .then(() => {
+      closeForm();
+      showMessage('success');
+    })
+    .catch(() => {
+      showMessage('error');
+    })
+    .finally(() => {
+      unblockSubmitButton();
+    });
 }
 
 function initForm() {
