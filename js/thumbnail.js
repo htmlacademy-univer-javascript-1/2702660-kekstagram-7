@@ -25,7 +25,16 @@ function createThumbnail(photo) {
   return thumbnail;
 }
 
+function clearThumbnails() {
+  const pictures = picturesContainer.querySelectorAll('.picture');
+  pictures.forEach((picture) => {
+    picture.remove();
+  });
+}
+
 function renderThumbnails(photos) {
+  clearThumbnails();
+
   const fragment = document.createDocumentFragment();
 
   photos.forEach((photo) => {

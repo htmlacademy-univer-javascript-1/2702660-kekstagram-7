@@ -1,5 +1,6 @@
 import { getData } from './api.js';
 import { renderThumbnails } from './thumbnail.js';
+import { initFilters } from './filters.js';
 import './form.js';
 
 const ERROR_MESSAGE = 'Не удалось загрузить данные с сервера. Попробуйте обновить страницу.';
@@ -23,6 +24,7 @@ function showLoadError() {
 getData()
   .then((photos) => {
     renderThumbnails(photos);
+    initFilters(photos);
   })
   .catch(() => {
     showLoadError();
