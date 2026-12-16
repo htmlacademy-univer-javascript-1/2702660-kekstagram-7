@@ -154,6 +154,20 @@ function onTextFieldKeydown(evt) {
 }
 
 function onFileInputChange() {
+  const file = fileInputElement.files[0];
+
+  if (file) {
+    const imageUrl = URL.createObjectURL(file);
+    const previewImageElement = document.querySelector('.img-upload__preview img');
+    const effectsPreviewsElements = document.querySelectorAll('.effects__preview');
+
+    previewImageElement.src = imageUrl;
+
+    effectsPreviewsElements.forEach((preview) => {
+      preview.style.backgroundImage = `url(${imageUrl})`;
+    });
+  }
+
   openForm();
 }
 
