@@ -10,18 +10,6 @@ const Method = {
   POST: 'POST',
 };
 
-const load = (route, method = Method.GET, body = null) =>
-  fetch(`${BASE_URL}${route}`, { method, body })
-    .then((response) => {
-      if (!response.ok) {
-        throw new Error();
-      }
-      return response.json();
-    })
-    .catch(() => {
-      throw new Error();
-    });
-
 const getData = () => fetch(`${BASE_URL}${Route.GET_DATA}`)
   .then((response) => {
     if (!response.ok) {
@@ -30,6 +18,14 @@ const getData = () => fetch(`${BASE_URL}${Route.GET_DATA}`)
     return response.json();
   });
 
-const sendData = (body) => load(Route.SEND_DATA, Method.POST, body);
+const sendData = (body) => fetch(`${BASE_URL}${Route.SEND_DATA}`, {
+  method: Method.POST,
+  body,
+})
+  .then((response) => {
+    if (!response.ok) {
+      throw new Error();
+    }
+  });
 
 export { getData, sendData };
