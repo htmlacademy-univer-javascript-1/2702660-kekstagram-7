@@ -210,7 +210,7 @@ function onFormSubmit(evt) {
 function initForm() {
   formElement.method = 'post';
   formElement.enctype = 'multipart/form-data';
-  formElement.action = 'https://29.javascript.htmlacademy.pro/kekstagram';
+  formElement.action = 'https://32.javascript.htmlacademy.pro/kekstagram';
 
   fileInputElement.addEventListener('change', onFileInputChange);
   cancelButtonElement.addEventListener('click', onCancelButtonClick);

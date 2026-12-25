@@ -81,7 +81,7 @@ function onScaleBiggerClick() {
 
 function updateEffectLevel(value) {
   const effect = EFFECTS[currentEffect];
-  effectLevelElement.value = value;
+  effectLevelElement.value = parseFloat(value);
 
   if (currentEffect === 'none') {
     previewImageElement.style.filter = '';

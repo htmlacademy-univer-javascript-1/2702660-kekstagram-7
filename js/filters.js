@@ -20,34 +20,41 @@ function getDiscussedPhotos(photosArray) {
   return [...photosArray].sort((photoA, photoB) => photoB.comments.length - photoA.comments.length);
 }
 
-function onFilterClick(evt) {
-  if (!evt.target.matches('.img-filters__button')) {
-    return;
-  }
-
+function setActiveButton(button) {
   const activeButton = filterFormElement.querySelector('.img-filters__button--active');
   if (activeButton) {
     activeButton.classList.remove('img-filters__button--active');
   }
-  evt.target.classList.add('img-filters__button--active');
+  button.classList.add('img-filters__button--active');
+}
 
+function renderFilteredPhotos(button) {
   let filteredPhotos = photos;
 
-  if (evt.target === randomButtonElement) {
+  if (button === randomButtonElement) {
     filteredPhotos = getRandomPhotos(photos);
-  } else if (evt.target === discussedButtonElement) {
+  } else if (button === discussedButtonElement) {
     filteredPhotos = getDiscussedPhotos(photos);
   }
 
   renderThumbnails(filteredPhotos);
 }
 
-const debouncedOnFilterClick = debounce(onFilterClick, RERENDER_DELAY);
+const debouncedRender = debounce(renderFilteredPhotos, RERENDER_DELAY);
+
+function onFilterClick(evt) {
+  if (!evt.target.matches('.img-filters__button')) {
+    return;
+  }
+
+  setActiveButton(evt.target);
+  debouncedRender(evt.target);
+}
 
 function initFilters(loadedPhotos) {
   photos = loadedPhotos;
   filtersElement.classList.remove('img-filters--inactive');
-  filterFormElement.addEventListener('click', debouncedOnFilterClick);
+  filterFormElement.addEventListener('click', onFilterClick);
 }
 
 export { initFilters };

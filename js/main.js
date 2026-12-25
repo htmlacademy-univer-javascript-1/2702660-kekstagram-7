@@ -7,6 +7,7 @@ const ERROR_MESSAGE = 'Не удалось загрузить данные с с
 
 function showLoadError() {
   const errorElement = document.createElement('div');
+  errorElement.classList.add('data-error');
   errorElement.style.position = 'absolute';
   errorElement.style.left = '0';
   errorElement.style.top = '0';
