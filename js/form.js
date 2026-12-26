@@ -99,6 +99,7 @@ pristine.addValidator(commentInputElement, validateComment, `Длина комм
 function showMessage(templateId) {
   const messageTemplate = document.querySelector(`#${templateId}`).content.querySelector(`.${templateId}`);
   const messageElement = messageTemplate.cloneNode(true);
+  messageElement.style.zIndex = '1000';
   document.body.append(messageElement);
 
   function onMessageClick(evt) {
@@ -142,6 +143,9 @@ function closeForm() {
 
 function onDocumentKeydown(evt) {
   if (evt.key === 'Escape') {
+    if (document.querySelector('.error') || document.querySelector('.success')) {
+      return;
+    }
     evt.preventDefault();
     closeForm();
   }
@@ -210,7 +214,7 @@ function onFormSubmit(evt) {
 function initForm() {
   formElement.method = 'post';
   formElement.enctype = 'multipart/form-data';
-  formElement.action = 'https://29.javascript.htmlacademy.pro/kekstagram';
+  formElement.action = 'https://32.javascript.htmlacademy.pro/kekstagram';
 
   fileInputElement.addEventListener('change', onFileInputChange);
   cancelButtonElement.addEventListener('click', onCancelButtonClick);

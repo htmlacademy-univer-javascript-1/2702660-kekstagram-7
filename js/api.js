@@ -1,4 +1,4 @@
-const BASE_URL = 'https://29.javascript.htmlacademy.pro/kekstagram';
+const BASE_URL = 'https://32.javascript.htmlacademy.pro/kekstagram';
 
 const Route = {
   GET_DATA: '/data',
@@ -10,20 +10,22 @@ const Method = {
   POST: 'POST',
 };
 
-const load = (route, method = Method.GET, body = null) =>
-  fetch(`${BASE_URL}${route}`, { method, body })
-    .then((response) => {
-      if (!response.ok) {
-        throw new Error();
-      }
-      return response.json();
-    })
-    .catch(() => {
+const getData = () => fetch(`${BASE_URL}${Route.GET_DATA}`)
+  .then((response) => {
+    if (!response.ok) {
       throw new Error();
-    });
+    }
+    return response.json();
+  });
 
-const getData = () => load(Route.GET_DATA);
-
-const sendData = (body) => load(Route.SEND_DATA, Method.POST, body);
+const sendData = (body) => fetch(`${BASE_URL}${Route.SEND_DATA}`, {
+  method: Method.POST,
+  body,
+})
+  .then((response) => {
+    if (!response.ok) {
+      throw new Error();
+    }
+  });
 
 export { getData, sendData };
