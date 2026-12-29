@@ -10,25 +10,24 @@ const randomButtonElement = document.querySelector('#filter-random');
 const discussedButtonElement = document.querySelector('#filter-discussed');
 
 let photos = [];
+let activeButtonElement = filterFormElement.querySelector('.img-filters__button--active');
 
-function getRandomPhotos(photosArray) {
+const getRandomPhotos = (photosArray) => {
   const shuffled = [...photosArray].sort(() => Math.random() - 0.5);
   return shuffled.slice(0, RANDOM_PHOTOS_COUNT);
-}
+};
 
-function getDiscussedPhotos(photosArray) {
-  return [...photosArray].sort((photoA, photoB) => photoB.comments.length - photoA.comments.length);
-}
+const getDiscussedPhotos = (photosArray) => [...photosArray].sort((photoA, photoB) => photoB.comments.length - photoA.comments.length);
 
-function setActiveButton(button) {
-  const activeButton = filterFormElement.querySelector('.img-filters__button--active');
-  if (activeButton) {
-    activeButton.classList.remove('img-filters__button--active');
+const setActiveButton = (button) => {
+  if (activeButtonElement) {
+    activeButtonElement.classList.remove('img-filters__button--active');
   }
   button.classList.add('img-filters__button--active');
-}
+  activeButtonElement = button;
+};
 
-function renderFilteredPhotos(button) {
+const renderFilteredPhotos = (button) => {
   let filteredPhotos = photos;
 
   if (button === randomButtonElement) {
@@ -38,23 +37,23 @@ function renderFilteredPhotos(button) {
   }
 
   renderThumbnails(filteredPhotos);
-}
+};
 
 const debouncedRender = debounce(renderFilteredPhotos, RERENDER_DELAY);
 
-function onFilterClick(evt) {
+const onFilterClick = (evt) => {
   if (!evt.target.matches('.img-filters__button')) {
     return;
   }
 
   setActiveButton(evt.target);
   debouncedRender(evt.target);
-}
+};
 
-function initFilters(loadedPhotos) {
+const initFilters = (loadedPhotos) => {
   photos = loadedPhotos;
   filtersElement.classList.remove('img-filters--inactive');
   filterFormElement.addEventListener('click', onFilterClick);
-}
+};
 
 export { initFilters };

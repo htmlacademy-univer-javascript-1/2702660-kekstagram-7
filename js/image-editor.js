@@ -56,30 +56,39 @@ const effectLevelElement = document.querySelector('.effect-level__value');
 const effectLevelSliderElement = document.querySelector('.effect-level__slider');
 const effectLevelContainerElement = document.querySelector('.img-upload__effect-level');
 const effectsListElement = document.querySelector('.effects__list');
+const effectsPreviewsElements = document.querySelectorAll('.effects__preview');
 
 let currentScale = DEFAULT_SCALE;
 let currentEffect = 'none';
 
-function updateScale() {
+const updateScale = () => {
   scaleValueElement.value = `${currentScale}%`;
   previewImageElement.style.transform = `scale(${currentScale / 100})`;
-}
+};
 
-function onScaleSmallerClick() {
+const updateImagePreview = (imageUrl) => {
+  previewImageElement.src = imageUrl;
+
+  effectsPreviewsElements.forEach((preview) => {
+    preview.style.backgroundImage = `url(${imageUrl})`;
+  });
+};
+
+const onScaleSmallerClick = () => {
   if (currentScale > MIN_SCALE) {
     currentScale -= SCALE_STEP;
     updateScale();
   }
-}
+};
 
-function onScaleBiggerClick() {
+const onScaleBiggerClick = () => {
   if (currentScale < MAX_SCALE) {
     currentScale += SCALE_STEP;
     updateScale();
   }
-}
+};
 
-function updateEffectLevel(value) {
+const updateEffectLevel = (value) => {
   const effect = EFFECTS[currentEffect];
   effectLevelElement.value = parseFloat(value);
 
@@ -89,18 +98,18 @@ function updateEffectLevel(value) {
   }
 
   previewImageElement.style.filter = `${effect.filter}(${value}${effect.unit})`;
-}
+};
 
-function resetEffect() {
+const resetEffect = () => {
   currentEffect = 'none';
   effectLevelContainerElement.classList.add('hidden');
   updateEffectLevel(EFFECTS.none.max);
   if (effectLevelSliderElement.noUiSlider) {
     effectLevelSliderElement.noUiSlider.set(EFFECTS.none.max);
   }
-}
+};
 
-function onEffectChange(evt) {
+const onEffectChange = (evt) => {
   if (evt.target.matches('.effects__radio')) {
     currentEffect = evt.target.value;
     const effect = EFFECTS[currentEffect];
@@ -122,9 +131,9 @@ function onEffectChange(evt) {
 
     updateEffectLevel(effect.max);
   }
-}
+};
 
-function initSlider() {
+const initSlider = () => {
   noUiSlider.create(effectLevelSliderElement, {
     range: {
       min: EFFECTS.none.min,
@@ -139,15 +148,15 @@ function initSlider() {
     const value = effectLevelSliderElement.noUiSlider.get();
     updateEffectLevel(value);
   });
-}
+};
 
-function resetEditor() {
+const resetEditor = () => {
   currentScale = DEFAULT_SCALE;
   updateScale();
   resetEffect();
-}
+};
 
-function initImageEditor() {
+const initImageEditor = () => {
   updateScale();
   initSlider();
   resetEffect();
@@ -155,6 +164,6 @@ function initImageEditor() {
   scaleSmallerButtonElement.addEventListener('click', onScaleSmallerClick);
   scaleBiggerButtonElement.addEventListener('click', onScaleBiggerClick);
   effectsListElement.addEventListener('change', onEffectChange);
-}
+};
 
-export { initImageEditor, resetEditor };
+export { initImageEditor, resetEditor, updateImagePreview };
