@@ -1,5 +1,6 @@
-import { initImageEditor, resetEditor } from './image-editor.js';
+import { initImageEditor, resetEditor, updateImagePreview } from './image-editor.js';
 import { sendData } from './api.js';
+import { isEscapeKey } from './util.js';
 
 const MAX_HASHTAGS_COUNT = 5;
 const MAX_HASHTAG_LENGTH = 20;
@@ -15,7 +16,11 @@ const cancelButtonElement = document.querySelector('.img-upload__cancel');
 const hashtagsInputElement = document.querySelector('.text__hashtags');
 const commentInputElement = document.querySelector('.text__description');
 const submitButtonElement = document.querySelector('.img-upload__submit');
-const bodyElement = document.querySelector('body');
+const successTemplateElement = document.querySelector('#success').content.querySelector('.success');
+const errorTemplateElement = document.querySelector('#error').content.querySelector('.error');
+
+let currentMessageElement = null;
+let formKeydownController = null;
 
 const pristine = new Pristine(formElement, {
   classTo: 'img-upload__field-wrapper',
@@ -23,11 +28,9 @@ const pristine = new Pristine(formElement, {
   errorTextClass: 'img-upload__field-wrapper--error',
 });
 
-function isHashtagValid(hashtag) {
-  return HASHTAG_PATTERN.test(hashtag);
-}
+const isHashtagValid = (hashtag) => HASHTAG_PATTERN.test(hashtag);
 
-function validateHashtags(value) {
+const validateHashtags = (value) => {
   if (value.trim() === '') {
     return true;
   }
@@ -52,9 +55,9 @@ function validateHashtags(value) {
   }
 
   return true;
-}
+};
 
-function getHashtagsErrorMessage(value) {
+const getHashtagsErrorMessage = (value) => {
   if (value.trim() === '') {
     return '';
   }
@@ -87,109 +90,110 @@ function getHashtagsErrorMessage(value) {
   }
 
   return '';
-}
+};
 
-function validateComment(value) {
-  return value.length <= MAX_COMMENT_LENGTH;
-}
+const validateComment = (value) => value.length <= MAX_COMMENT_LENGTH;
 
 pristine.addValidator(hashtagsInputElement, validateHashtags, getHashtagsErrorMessage);
 pristine.addValidator(commentInputElement, validateComment, `Длина комментария не может составлять больше ${MAX_COMMENT_LENGTH} символов`);
 
-function showMessage(templateId) {
-  const messageTemplate = document.querySelector(`#${templateId}`).content.querySelector(`.${templateId}`);
+const showMessage = (templateId) => {
+  const messageTemplate = templateId === 'success' ? successTemplateElement : errorTemplateElement;
   const messageElement = messageTemplate.cloneNode(true);
+  const messageController = new AbortController();
+  currentMessageElement = messageElement;
   messageElement.style.zIndex = '1000';
   document.body.append(messageElement);
 
-  function onMessageClick(evt) {
-    if (evt.target === messageElement || evt.target.classList.contains(`${templateId}__button`)) {
-      removeMessage();
-    }
-  }
-
-  function onMessageKeydown(evt) {
-    if (evt.key === 'Escape') {
-      removeMessage();
-    }
-  }
-
-  function removeMessage() {
+  const removeMessage = () => {
     messageElement.remove();
-    document.removeEventListener('click', onMessageClick);
-    document.removeEventListener('keydown', onMessageKeydown);
-  }
+    currentMessageElement = null;
+    messageController.abort();
+  };
 
-  document.addEventListener('click', onMessageClick);
-  document.addEventListener('keydown', onMessageKeydown);
-}
+  const onMessageClick = (evt) => {
+    const isClickOnInner = evt.target.closest(`.${templateId}__inner`);
+    const isClickOnButton = evt.target.classList.contains(`${templateId}__button`);
 
-function openForm() {
-  overlayElement.classList.remove('hidden');
-  bodyElement.classList.add('modal-open');
-  document.addEventListener('keydown', onDocumentKeydown);
-}
+    if (!isClickOnInner || isClickOnButton) {
+      removeMessage();
+    }
+  };
 
-function closeForm() {
+  const onMessageKeydown = (evt) => {
+    if (isEscapeKey(evt)) {
+      evt.stopPropagation();
+      removeMessage();
+    }
+  };
+
+  document.addEventListener('click', onMessageClick, {signal: messageController.signal});
+  document.addEventListener('keydown', onMessageKeydown, {signal: messageController.signal});
+};
+
+const closeForm = () => {
   overlayElement.classList.add('hidden');
-  bodyElement.classList.remove('modal-open');
-  document.removeEventListener('keydown', onDocumentKeydown);
+  document.body.classList.remove('modal-open');
+  if (formKeydownController) {
+    formKeydownController.abort();
+    formKeydownController = null;
+  }
 
   formElement.reset();
   fileInputElement.value = '';
   pristine.reset();
   resetEditor();
-}
+};
 
-function onDocumentKeydown(evt) {
-  if (evt.key === 'Escape') {
-    if (document.querySelector('.error') || document.querySelector('.success')) {
+const onDocumentKeydown = (evt) => {
+  if (isEscapeKey(evt)) {
+    if (currentMessageElement) {
       return;
     }
     evt.preventDefault();
     closeForm();
   }
-}
+};
 
-function onTextFieldKeydown(evt) {
-  if (evt.key === 'Escape') {
+const openForm = () => {
+  overlayElement.classList.remove('hidden');
+  document.body.classList.add('modal-open');
+  formKeydownController = new AbortController();
+  document.addEventListener('keydown', onDocumentKeydown, {signal: formKeydownController.signal});
+};
+
+const onTextFieldKeydown = (evt) => {
+  if (isEscapeKey(evt)) {
     evt.stopPropagation();
   }
-}
+};
 
-function onFileInputChange() {
+const onFileInputChange = () => {
   const file = fileInputElement.files[0];
 
   if (file) {
     const imageUrl = URL.createObjectURL(file);
-    const previewImageElement = document.querySelector('.img-upload__preview img');
-    const effectsPreviewsElements = document.querySelectorAll('.effects__preview');
-
-    previewImageElement.src = imageUrl;
-
-    effectsPreviewsElements.forEach((preview) => {
-      preview.style.backgroundImage = `url(${imageUrl})`;
-    });
+    updateImagePreview(imageUrl);
   }
 
   openForm();
-}
+};
 
-function onCancelButtonClick() {
+const onCancelButtonClick = () => {
   closeForm();
-}
+};
 
-function blockSubmitButton() {
+const blockSubmitButton = () => {
   submitButtonElement.disabled = true;
   submitButtonElement.textContent = SUBMITTING_BUTTON_TEXT;
-}
+};
 
-function unblockSubmitButton() {
+const unblockSubmitButton = () => {
   submitButtonElement.disabled = false;
   submitButtonElement.textContent = SUBMIT_BUTTON_TEXT;
-}
+};
 
-function onFormSubmit(evt) {
+const onFormSubmit = (evt) => {
   evt.preventDefault();
 
   if (!pristine.validate()) {
@@ -209,9 +213,9 @@ function onFormSubmit(evt) {
     .finally(() => {
       unblockSubmitButton();
     });
-}
+};
 
-function initForm() {
+const initForm = () => {
   formElement.method = 'post';
   formElement.enctype = 'multipart/form-data';
   formElement.action = 'https://32.javascript.htmlacademy.pro/kekstagram';
@@ -224,6 +228,6 @@ function initForm() {
   commentInputElement.addEventListener('keydown', onTextFieldKeydown);
 
   initImageEditor();
-}
+};
 
 initForm();

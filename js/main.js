@@ -5,7 +5,7 @@ import './form.js';
 
 const ERROR_MESSAGE = 'Не удалось загрузить данные с сервера. Попробуйте обновить страницу.';
 
-function showLoadError() {
+const showLoadError = () => {
   const errorElement = document.createElement('div');
   errorElement.classList.add('data-error');
   errorElement.style.position = 'absolute';
@@ -20,7 +20,7 @@ function showLoadError() {
   errorElement.textContent = ERROR_MESSAGE;
 
   document.body.append(errorElement);
-}
+};
 
 getData()
   .then((photos) => {

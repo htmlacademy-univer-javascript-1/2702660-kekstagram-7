@@ -1,10 +1,12 @@
-function debounce(callback, timeoutDelay = 500) {
+const debounce = (callback, timeoutDelay = 500) => {
   let timeoutId;
 
   return (...rest) => {
     clearTimeout(timeoutId);
-    timeoutId = setTimeout(() => callback.apply(this, rest), timeoutDelay);
+    timeoutId = setTimeout(() => callback(...rest), timeoutDelay);
   };
-}
+};
 
-export { debounce };
+const isEscapeKey = (evt) => evt.key === 'Escape';
+
+export { debounce, isEscapeKey };
